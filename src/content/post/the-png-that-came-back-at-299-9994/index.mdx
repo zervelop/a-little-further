@@ -1,0 +1,28 @@
+---
+title: 'The PNG that came back at 299.9994 dpi'
+description: 'I exported the same pixels at several print densities. Two PNG encoders agreed at 300 dpi and disagreed at 72.'
+date: 2026-12-09
+tags: [images, standards, printing]
+---
+
+I asked Pillow to save a PNG at 300 dpi. The file came back at **299.9994**. I expected ImageMagick to give me a different answer, but it wrote exactly the same number. The disagreement turned up at 72 dpi instead.
+
+## The file counts in metres
+
+The [PNG specification](https://www.w3.org/TR/png-3/#11pHYs) gives an image an optional chunk called `pHYs`. It holds two unsigned integers, one for each axis, and a byte that says whether the unit is a metre. There’s no fractional part. Since [an inch is exactly 25.4 mm](https://www.nist.gov/system/files/documents/2025/12/30/appc-26-HB44-20251222.pdf#page=22), 300 pixels per inch is about 11,811.0236 pixels per metre. Write 11,811 and read it back in inches and you get 299.9994.
+
+I made a flat strip of 3,000 × 1 pixels, exported it with Pillow and ImageMagick, and read each density directly from the file’s `pHYs` chunk. These figures are converted from the stored integers, not copied from a settings panel:
+
+| Requested density | Pillow | ImageMagick |
+| --- | ---: | ---: |
+| 72 dpi | 2,835 px/m → 72.0090 dpi | 2,834 px/m → 71.9836 dpi |
+| 127 dpi | 5,000 px/m → 127 dpi | 5,000 px/m → 127 dpi |
+| 300 dpi | 11,811 px/m → 299.9994 dpi | 11,811 px/m → 299.9994 dpi |
+
+127 was the deliberate oddball. Five thousand pixels per metre works out to exactly 127 per inch, so neither exporter had to choose a neighbouring integer. At 72 they chose neighbours on opposite sides.
+
+## The pixels didn’t move
+
+Every version decoded to the same 3,000 × 1 RGB pixels. The Pillow export with no density setting didn’t contain a `pHYs` chunk at all. Removing that chunk would leave a reader without a physical size *from that chunk*, not without an image.
+
+If a layout app honours the 300 dpi export’s density exactly, the strip comes out **254.0005 mm** wide instead of 254 mm. That’s about half a micrometre, roughly a thousand times smaller than the [sliver between folded A4 and A5](/post/half-a-millimetre-of-paper/). The rounding is fun to find, not worth fixing. If the print needs to be exactly 254 mm, I’d set that width in the layout and check that the print dialog isn’t scaling the page.
