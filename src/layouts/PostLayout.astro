@@ -1,6 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import { dateLabel, tagSlug } from '../utils/common';
+import { dateLabel, displayDate, tagSlug } from '../utils/common';
 const { title, description, tags, date, archived } = Astro.props;
 ---
 
@@ -8,10 +8,10 @@ const { title, description, tags, date, archived } = Astro.props;
   <a class="back" href={archived ? '/archive/' : '/posts/'}
     >← {archived ? 'Archive' : 'All posts'}</a
   >
-  <article>
+  <article class="reading-note">
     <header>
       <h1>{title}</h1>
-      <time datetime={dateLabel(date)}>{dateLabel(date)}</time>
+      <time datetime={dateLabel(date)}>{displayDate(date)}</time>
       {archived && <p class="archive-note">Archived post</p>}
     </header>
     <slot />

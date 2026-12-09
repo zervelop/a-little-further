@@ -2,6 +2,15 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import slugify from 'slugify';
 
 export const dateLabel = (date: Date) => date.toISOString().slice(0, 10);
+const humanDate = new Intl.DateTimeFormat('en-AU', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+export const displayDate = (date: Date) => humanDate.format(date);
+
 export const tagSlug = (tag: string) =>
   slugify(tag, { lower: true, strict: true });
 

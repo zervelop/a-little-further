@@ -50,6 +50,7 @@ a:focus-visible {
   left: -100vw;
   background: var(--paper);
   padding: 0.4rem;
+  z-index: 1;
 }
 .skip:focus {
   left: 0.5rem;
@@ -112,21 +113,79 @@ p,
 li {
   max-width: 65ch;
 }
-.lede {
-  color: var(--quiet);
-  font-size: 1.24rem;
+.masthead h1 {
+  margin-block: 0 0.2rem;
+  font-size: clamp(2.45rem, 8.2vw, 4rem);
+  text-wrap: balance;
 }
-.kicker,
+.byline,
+.note-meta,
+.archive-link,
 time,
 .tags,
 .back,
 .archive-note {
   font: 0.83rem/1.5 var(--label);
 }
-.kicker {
+.byline {
+  margin: 0;
+  color: var(--quiet);
+}
+.lede {
+  max-width: 44ch;
+  margin: 1.15rem 0 0;
+  color: var(--quiet);
+  font-size: 1.18rem;
+}
+.lead-note {
+  position: relative;
+  margin-top: clamp(2rem, 6vw, 3rem);
+  padding: 1.1rem 0 0;
+  border-top: 1px solid var(--rule);
+}
+.lead-note::before {
+  position: absolute;
+  inset: -2px auto auto 0;
+  width: 2.75rem;
+  height: 3px;
+  background: var(--accent);
+  content: '';
+}
+.note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+.note-meta span {
   color: var(--accent);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 700;
+}
+.lead-note h2 {
+  max-width: 28ch;
+  margin: 0.45rem 0 0;
+  font-size: clamp(1.65rem, 5.5vw, 2.55rem);
+  text-wrap: pretty;
+}
+.lead-note h2 a {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+}
+.lead-note h2 a:hover {
+  text-decoration-thickness: 2px;
+}
+.note-summary {
+  max-width: 54ch;
+  margin: 0.7rem 0 0;
+  color: var(--quiet);
+}
+.earlier-notes h2 {
+  margin: clamp(1.85rem, 4vw, 2.5rem) 0 0.6rem;
+  font-size: 1.35rem;
+}
+.archive-link {
+  margin: 1.25rem 0 0;
 }
 time,
 .archive-note {
@@ -143,8 +202,20 @@ time,
   padding: 0;
 }
 .entries li {
+  display: grid;
+  gap: 0.2rem;
+  max-width: none;
   border-top: 1px solid var(--rule);
   padding: 0.85rem 0;
+}
+@media (min-width: 38rem) {
+  .entries li {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .entries time {
+    padding-top: 0.38rem;
+  }
 }
 .entries li:last-child {
   border-bottom: 1px solid var(--rule);
@@ -156,6 +227,16 @@ time,
 .entries li p {
   margin: 0.2em 0 0;
   color: var(--quiet);
+  font-size: 1.05rem;
+}
+.reading-note > header {
+  margin: 0.85rem 0 1.6rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--rule);
+}
+.reading-note > header h1 {
+  margin-bottom: 0.45em;
+  text-wrap: pretty;
 }
 article footer {
   margin-top: 2rem;

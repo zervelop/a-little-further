@@ -1,18 +1,42 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
-import { publishedPosts } from '../utils/common';
-const recent = (await publishedPosts()).slice(0, 5);
+import { dateLabel, displayDate, postUrl, publishedPosts } from '../utils/common';
+const [latest, ...earlier] = (await publishedPosts()).slice(0, 5);
 ---
 
 <BaseLayout>
-  <p class="kicker">A notebook by sa3d</p>
-  <h1>A Little Further</h1>
-  <p class="lede">
-    I write about the small things I can’t quite leave alone: a measurement
-    that’s slightly off, a tool that does one thing well, a stubborn bit of hardware.
-  </p>
-  <h2>Latest notes</h2>
-  <PostList posts={recent} />
-  <p><a href="/posts/">Browse all posts →</a></p>
+  <div class="masthead">
+    <h1>A Little Further</h1>
+    <p class="byline">A notebook by <a href="/about/">sa3d</a></p>
+    <p class="lede">
+      I write about the small things I can’t quite leave alone: a measurement
+      that’s slightly off, a tool that does one thing well, a stubborn bit of hardware.
+    </p>
+  </div>
+  {
+    latest ? (
+      <>
+        <article class="lead-note">
+          <p class="note-meta">
+            <span>Latest note</span>
+            <time datetime={dateLabel(latest.data.date)}>
+              {displayDate(latest.data.date)}
+            </time>
+          </p>
+          <h2><a href={postUrl(latest)}>{latest.data.title}</a></h2>
+          <p class="note-summary">{latest.data.description}</p>
+        </article>
+        {earlier.length > 0 && (
+          <section class="earlier-notes" aria-labelledby="earlier-notes">
+            <h2 id="earlier-notes">Earlier notes</h2>
+            <PostList posts={earlier} />
+          </section>
+        )}
+      </>
+    ) : (
+      <p>No posts here yet.</p>
+    )
+  }
+  <p class="archive-link"><a href="/posts/">Browse all posts →</a></p>
 </BaseLayout>
