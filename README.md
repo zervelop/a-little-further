@@ -1,6 +1,6 @@
-# Hydro Log
+# A Little Further
 
-A small workshop notebook by Hydro. Astro builds a plain, static site from Markdown and MDX. No account, database, analytics, or client-side JavaScript is needed.
+A small workshop notebook by sa3d. Astro builds a plain, static site from Markdown and MDX. No account, database, analytics, or client-side JavaScript is needed.
 
 ## Preview and publish
 

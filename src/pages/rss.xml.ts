@@ -19,8 +19,8 @@ export const GET: APIRoute = async ({ site }) => {
   return xmlResponse(
     `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-  <title>Hydro Log</title>
-  <description>A workshop notebook by Hydro.</description>
+  <title>A Little Further</title>
+  <description>A workshop notebook by sa3d.</description>
   <link>${escapeXml(site.href)}</link>
   <atom:link href="${escapeXml(new URL('/rss.xml', site).href)}" rel="self" type="application/rss+xml" />
   ${items.join('\n  ')}

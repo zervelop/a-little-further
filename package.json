@@ -1,7 +1,7 @@
 {
-  "name": "hydro-log",
+  "name": "a-little-further",
   "version": "1.0.0",
-  "description": "A small workshop notebook by Hydro",
+  "description": "A small workshop notebook by sa3d",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
