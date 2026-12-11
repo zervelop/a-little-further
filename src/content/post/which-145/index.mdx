@@ -1,0 +1,39 @@
+---
+title: 'Which 1:45 did you mean?'
+description: 'On Lord Howe Island, the clocks go back half an hour. I asked Python to tell the two 1:45s apart.'
+date: 2026-12-12
+tags: [time, experiments, design]
+---
+
+I gave Python two times, both 1:45 in the morning on Lord Howe Island. One was half an hour after the other. Python said the difference was zero.
+
+I’d gone looking for an example that would break the phrase “an extra hour of sleep”. [Lord Howe puts its clocks back by half an hour](https://dcj.nsw.gov.au/about-us/daylight-saving.html). On 5 April 2026 the clock went from almost 2:00 back to 1:30, and the numbers from 1:30 to 1:59 came around again. I picked 1:45 because it sits neatly in the middle.
+
+| What the clock said | Offset | The same moment in UTC |
+| :--- | :--- | :--- |
+| 5 April, 1:45 am (first time) | +11:00 | 4 April, 14:45 |
+| 5 April, 1:45 am (second time) | +10:30 | 4 April, 15:15 |
+
+## Two answers from the same clocks
+
+Python’s [`zoneinfo` module](https://docs.python.org/3/library/zoneinfo.html) can represent both moments. Its `fold` flag lets you pick the first or second occurrence. Here’s what I ran:
+
+```python
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
+
+island = ZoneInfo("Australia/Lord_Howe")
+first = datetime(2026, 4, 5, 1, 45, tzinfo=island)
+second = first.replace(fold=1)
+
+print(second - first)                                  # 0:00:00
+print(second.astimezone(UTC) - first.astimezone(UTC))   # 0:30:00
+```
+
+The zero surprised me more than the half-hour. Python [ignores the timezone in subtraction when the two datetimes share the same timezone object](https://docs.python.org/3/library/datetime.html#datetime-objects). The first line therefore subtracts one set of clock digits from the same set of digits. The second line puts both moments on a clock that didn’t go backwards that night.
+
+## A question for the clock picker
+
+If a timer starts at the first 1:45 and stops at the second, it should say thirty minutes. But if I’m entering an alarm for 1:45 that night, converting it to UTC can’t tell the app which one I meant. I’d want the picker to ask, and I’d rather see “first 1:45” and “second 1:45” than be handed two offsets to decipher while setting an alarm.
+
+Most nights, the picker can leave me alone. This one night, it has a real question to ask.
