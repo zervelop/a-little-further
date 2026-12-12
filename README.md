@@ -18,7 +18,7 @@ Write a post in `src/content/post/<url-slug>/index.mdx` (or `index.md`). The fro
 
 ## Hosting
 
-Production uses **Cloudflare Workers Static Assets**. Workers Builds runs `npm run build` and then `npm run deploy:worker` for pushes to `main`. Use the Node release in `.nvmrc`. The Cloudflare CLI deploys `dist/` without a server adapter or runtime Worker code. The production hostname is configured separately on the Worker.
+Production uses **Cloudflare Workers Static Assets**. Workers Builds runs `npm run build` and then `npm run deploy:worker` for pushes to `main`. Use the Node release in `.nvmrc`. The Cloudflare CLI deploys `dist/` without a server adapter or runtime Worker code. The production hostname is declared in `cloudflare.config.ts`.
 
 Run `npm run build && npm run deploy:worker -- --dry-run` to validate locally without credentials or changing traffic.
 
