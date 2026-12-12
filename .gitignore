@@ -21,3 +21,5 @@ dist/
 .DS_Store
 .astro/
 .vercel/
+# Cloudflare CLI build state
+.cloudflare/

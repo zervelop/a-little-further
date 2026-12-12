@@ -18,6 +18,8 @@ Write a post in `src/content/post/<url-slug>/index.mdx` (or `index.md`). The fro
 
 ## Hosting
 
-On Vercel, import this repository and choose the **Astro** framework preset. Use Node 22, `npm run build` and output directory `dist`. No environment variables or server adapter are required. Connect a domain separately. Any static host that serves directory indexes at the domain root also works.
+Production uses **Cloudflare Workers Static Assets**. Workers Builds runs `npm run build` and then `npm run deploy:worker` for pushes to `main`. Use the Node release in `.nvmrc`. The Cloudflare CLI deploys `dist/` without a server adapter or runtime Worker code. The production hostname is configured separately on the Worker.
+
+Run `npm run build && npm run deploy:worker -- --dry-run` to validate locally without credentials or changing traffic.
 
 The canonical site URL is set in `astro.config.ts`. Production builds generate `/rss.xml`, `/sitemap.xml`, and `/robots.txt`. Public archive entries appear in the sitemap, not the feed; drafts appear in neither.
