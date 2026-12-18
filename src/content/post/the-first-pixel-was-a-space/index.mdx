@@ -1,0 +1,23 @@
+---
+title: "The first pixel was a space"
+description: "A fourteen-byte grayscale image shows where a text parser has to stop being helpful."
+date: 2026-12-19
+tags: ["file formats", "images"]
+---
+
+I made a picture with three pixels in it. The first is dark gray, the second is darker, and the third is white. The whole file is fourteen bytes. There is almost nothing to get wrong, which made it a nice place to get something wrong.
+
+The picture is a raw [Portable Gray Map](https://netpbm.sourceforge.net/doc/pgm.html), or PGM. Its header is ordinary text: `P5` identifies the format, `3 1` gives the width and height, and `255` is the maximum sample value. A newline after that last number ends the header. With this maximum, each pixel occupies one byte.
+
+```text
+50 35 0a 33 20 31 0a 32 35 35 0a | 20 0a ff
+                                 | 32 10 255 (decimal)
+```
+
+The bar isn't in the file. It's where the job of reading it changes. To its left, `20` is a space and `0a` is a newline. To its right, those same bytes are the first two pixels.
+
+I tried splitting the file in Python with `re.split(rb'\s+', data, maxsplit=4)`. The last piece was just `ff`. The regular expression had counted the newline after `255`, the space-valued pixel and the newline-valued pixel as one stretch of whitespace. [FFmpeg](https://ffmpeg.org/) decoded the same file to all three expected grayscale samples: `32, 10, 255`. My shortcut had thrown away most of a perfectly good picture.
+
+The [format's minimal subset](https://netpbm.sourceforge.net/doc/pgm.html) makes this file easy to inspect: read three header lines, then stop treating it as text. A general reader still has to handle the fuller header grammar, including comments. What it can't do is take a second look after the final separator and decide that the next few bytes don't seem important.
+
+If I were writing a reader, I'd keep this tiny file as a test. Starting the image with a white pixel would let the shortcut pass. Starting it with a space checks that the reader knows where the picture begins.
