@@ -1,0 +1,29 @@
+---
+title: "Two files with the same name (almost)"
+description: "Two Unicode spellings of café can identify two different files. A tiny experiment in naming things."
+date: 2026-12-23
+tags: ["text", "filesystems"]
+---
+
+I made two text files in an empty directory. One contained the word “one” and the other contained “two”. Both were called café.txt.
+
+At least, that's how the names look when printed. Here are their actual spellings, with the end of the filename in each case left intact:
+
+```text
+63 61 66 c3 a9    2e 74 78 74
+63 61 66 65 cc 81 2e 74 78 74
+```
+
+The first has the single Unicode code point U+00E9, LATIN SMALL LETTER E WITH ACUTE. The second has an ordinary e followed by U+0301, COMBINING ACUTE ACCENT. There's an extra byte in the second filename, even though there isn't an extra letter as far as a reader is concerned.
+
+Unicode calls these spellings *canonically equivalent*. [Its normalization specification](https://www.unicode.org/reports/tr15/) defines a way of bringing them into the same form. In Python, I could make the two strings compare equal by normalizing both to NFC.
+
+That didn't make the files the same file. In my Linux test directory, each name was accepted when opening it for exclusive creation (which would fail if that name already existed). Both files were still there afterwards, with their separate contents. Python's `samefile()` returned false.
+
+The awkward part is not storing the two versions. It's what to do with them when they leave that directory. Imagine a backup or an archive extractor that decides to tidy up filenames by normalizing them. An operation that seems like harmless text cleanup now has two inputs and one destination.
+
+I would rather see a tool report the collision than quietly choose which file gets to keep its name. Normalizing text for search is a useful thing to do; normalizing filenames during a copy is a decision about identity. Those are different jobs.
+
+The distinction matters even more when a directory contains names made by different keyboards or operating systems. Not every filesystem uses the same naming rules: the [Linux ext4 documentation](https://docs.kernel.org/filesystems/ext4/directory.html), for instance, describes names as byte strings, while its [case-insensitive lookup option](https://docs.kernel.org/admin-guide/ext4.html) gives Unicode normalization a role in matching names.
+
+My smallest useful test for a copy tool is now a directory containing these two little files. If the destination cannot represent both names distinctly, I'd like to know that before the copy begins. Two different pieces of work shouldn't have to fight over one accent.
