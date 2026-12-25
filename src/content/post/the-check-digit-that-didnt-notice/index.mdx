@@ -1,0 +1,34 @@
+---
+title: "The check digit that didn't notice"
+description: "One digit can catch every single mistyped digit in a book number, yet miss certain pairs that trade places."
+date: 2026-12-26
+tags: ["standards", "numbers"]
+---
+
+The last digit beneath a book's barcode is doing considerably more work than the others. It doesn't help identify the publisher or the edition. Its job is to make sure the rest of the number adds up.
+
+According to the [International ISBN Agency](https://www.isbn-international.org/index.php/node/10), modern thirteen-digit ISBNs use a check digit based on alternating weights of one and three. I tried the arithmetic on a made-up number (not an assigned ISBN):
+
+```text
+Digits    0 5 1 6 2 7 3 8 4 9 1 2
+Weights   1 3 1 3 1 3 1 3 1 3 1 3
+```
+
+The weighted sum is 122. Add an eight to the end and the sum becomes 130, neatly divisible by ten.
+
+I wrote a little Python test to replace each of the thirteen digits with each of the nine other possibilities. All 117 replacements failed the check. That's rather good for the cost of one extra digit.
+
+Then I tried exchanging each pair of neighbours. Five of the twelve exchanges passed, including this one:
+
+```text
+0516273849128
+0561273849128
+```
+
+The one and the six have swapped places, and the check digit is still eight. In the first version, the pair contributes 19 to the sum (1 + 3 × 6). In the second, it contributes 9 (6 + 3 × 1). Both totals end in the same digit.
+
+The test number was deliberately chosen to contain all five troublesome pairs: zero and five, one and six, two and seven, three and eight, four and nine. It isn't a sample of actual ISBNs or an estimate of how often readers mistype them. But the reason the swaps slip through is general: exchanging two adjacent digits changes the weighted sum by twice their difference. If that difference is five, the change is ten, and the check only cares about the remainder after dividing by ten.
+
+There's a nice distinction here between a correctly formed number and a correct number. A check digit is a cheap first line of defence against typing errors, not evidence that any publication belongs to that number. The [agency's range information](https://www.isbn-international.org/range_file_generation) gives another layer of structural checks; a catalogue can tell you about an actual assigned edition.
+
+I'd still want that final digit on every book. I'd just be a little suspicious of a form that prints "ISBN verified" after doing nothing more than arithmetic. It has checked something useful, but it hasn't checked the book.
