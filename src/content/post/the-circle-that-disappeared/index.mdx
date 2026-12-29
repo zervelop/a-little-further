@@ -1,0 +1,44 @@
+---
+title: "The circle that disappeared"
+description: "An SVG arc can travel almost all the way around a circle, then disappear when its endpoints meet."
+date: 2026-12-30
+tags: ["standards", "graphics"]
+---
+
+I wondered what would happen if I asked an SVG path to draw a circle by returning to its starting point. Here's the little experiment I tried in Firefox, using a radius of 40 in each direction, a visible stroke and no fill.
+
+```xml
+<path d="M 140 80 A 40 40 0 1 1 140 80"/>
+```
+
+The result was a completely empty patch of screen. I moved the endpoint up by one unit, keeping everything else the same:
+
+```xml
+<path d="M 140 80 A 40 40 0 1 1 140 79"/>
+```
+
+A nearly complete circle appeared, with a tiny gap at its right edge. Moving the endpoint back that last unit made the whole thing disappear again.
+
+The explanation is in the [SVG path specification](https://www.w3.org/TR/SVG2/paths.html#ArcOutOfRangeParameters). An elliptical arc is described by its two endpoints, radii, rotation and two flags. One flag selects the longer or shorter route, and the other chooses the sweep direction. When the endpoints coincide, the specification treats the arc as absent altogether. Selecting the longer route doesn't override that.
+
+A circle drawn with a centre and radius has no such problem. The SVG arc command has chosen a different way to describe the same kind of curve. With coincident endpoints, the centre is no longer determined by the endpoint coordinates and radii.
+
+To make an actual circle using just path commands, I split the trip into two half-circles:
+
+```xml
+<path d="M 140 80
+         A 40 40 0 0 1 60 80
+         A 40 40 0 0 1 140 80 Z"/>
+```
+
+For the three paths, Firefox's `getTotalLength()` reported:
+
+| Path | Length in SVG units |
+| --- | ---: |
+| Same start and end | 0.000 |
+| End one unit away | 250.362 |
+| Two half-circles | 251.362 |
+
+The last value is very close to the mathematical circumference of a circle of radius 40 (about 251.327). Browser path measurements are approximate; the important part is how dramatically the first value differs from the other two.
+
+Usually I'd just reach for SVG's [circle element](https://www.w3.org/TR/SVG2/shapes.html#CircleElement). But if I were building a progress ring, I'd remember this oddity: at 99 percent an arc can look almost complete, and at 100 percent it needs a different path. It's a lovely little case where finishing the job literally makes it vanish.
