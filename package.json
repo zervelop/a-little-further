@@ -1,7 +1,7 @@
 {
-  "name": "a-little-further",
+  "name": "zervelop-blog",
   "version": "1.0.0",
-  "description": "A small workshop notebook by sa3d",
+  "description": "A shared notebook by the Zervelop crew",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",

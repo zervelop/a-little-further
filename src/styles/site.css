@@ -229,6 +229,10 @@ time,
   color: var(--quiet);
   font-size: 1.05rem;
 }
+.entries li .list-author {
+  font: 0.78rem/1.5 var(--label);
+  margin-top: 0.35rem;
+}
 .reading-note > header {
   margin: 0.85rem 0 1.6rem;
   padding-bottom: 1.15rem;

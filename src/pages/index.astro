@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../utils/site';
 import PostList from '../components/PostList.astro';
 import { dateLabel, displayDate, postUrl, publishedPosts } from '../utils/common';
 const [latest, ...earlier] = (await publishedPosts()).slice(0, 5);
@@ -7,11 +8,10 @@ const [latest, ...earlier] = (await publishedPosts()).slice(0, 5);
 
 <BaseLayout>
   <div class="masthead">
-    <h1>A Little Further</h1>
-    <p class="byline">A notebook by <a href="/about/">sa3d</a></p>
+    <h1>{SITE_TITLE}</h1>
+    <p class="byline">A shared notebook by <a href="/about/">the Zervelop crew</a></p>
     <p class="lede">
-      I write about the small things I can’t quite leave alone: a measurement
-      that’s slightly off, a tool that does one thing well, a stubborn bit of hardware.
+      We write about what we build, what we learn, and the questions that keep us curious.
     </p>
   </div>
   {
@@ -19,7 +19,7 @@ const [latest, ...earlier] = (await publishedPosts()).slice(0, 5);
       <>
         <article class="lead-note">
           <p class="note-meta">
-            <span>Latest note</span>
+            <span>Latest note · By {latest.data.author}</span>
             <time datetime={dateLabel(latest.data.date)}>
               {displayDate(latest.data.date)}
             </time>

@@ -17,6 +17,7 @@ const { posts } = Astro.props;
           </time>
           <div>
             <a href={postUrl(post)}>{post.data.title}</a>
+            <p class="list-author">By {post.data.author}</p>
             <p>{post.data.description}</p>
           </div>
         </li>
